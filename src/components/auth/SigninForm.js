@@ -1,11 +1,12 @@
 // src/components/auth/SignInForm.js
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/store/auth";
 import Link from "next/link";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
+import TurnstileWidget from "@/components/auth/TurnstileWidget";
 
 export default function SignInForm() {
   const router = useRouter();
@@ -14,10 +15,11 @@ export default function SignInForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false)
+  const [rememberMe, setRememberMe] = useState(false);
   const [err, setErr] = useState(null);
   const [loading, setLoading] = useState(false);
-
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const turnstileRef = useRef(null);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -25,7 +27,7 @@ export default function SignInForm() {
     setErr(null);
 
     try {
-      const { user } = await login(email, password, rememberMe);
+      const { user } = await login(email, password, rememberMe, turnstileToken);
 
       if (!user) {
         router.push("/");
@@ -39,7 +41,7 @@ export default function SignInForm() {
         router.push("/dashboard/admin");
         return;
       } else if (user?.role === "STUDENT") {
-        if (user.signupIntent === 'STUDENT') {
+        if (user.signupIntent === "STUDENT") {
           if (!user.profileCompleted) {
             router.push("/student-profile-completed");
             return;
@@ -47,15 +49,15 @@ export default function SignInForm() {
           router.push("/dashboard/student");
           return;
         }
-        if (user.signupIntent === 'TUTOR') {
-          router.push("/tutor-apply")
+        if (user.signupIntent === "TUTOR") {
+          router.push("/tutor-apply");
           return;
         }
-      }
-      else router.push("/");
+      } else router.push("/");
     } catch (err) {
       console.error(err);
       setErr(err?.message ?? "Signin failed");
+      turnstileRef.current?.reset();
     } finally {
       setLoading(false);
     }
@@ -63,7 +65,6 @@ export default function SignInForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
-
       <div>
         <label className="block text-sm font-medium mb-1">Email Address</label>
         <div className="relative">
@@ -78,7 +79,6 @@ export default function SignInForm() {
           />
         </div>
       </div>
-
 
       {/* <div>
         <label className="block text-sm font-medium mb-1">Password</label>
@@ -126,7 +126,6 @@ export default function SignInForm() {
         </div>
       </div>
 
-
       {/* Remember + Forgot */}
       <div className="flex items-center justify-between text-sm">
         <label className="flex items-center gap-2 cursor-pointer">
@@ -146,10 +145,16 @@ export default function SignInForm() {
         </Link>
       </div>
 
+      <TurnstileWidget
+        ref={turnstileRef}
+        action="signin"
+        onTokenChange={setTurnstileToken}
+      />
+
       <button
         type="submit"
-        className="w-full py-2 rounded bg-blue-600 text-white hover:cursor-pointer"
-        disabled={loading}
+        className="w-full py-2 rounded bg-blue-600 text-white hover:cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+        disabled={loading || !turnstileToken}
       >
         {loading ? "Signing in..." : "Sign in"}
       </button>

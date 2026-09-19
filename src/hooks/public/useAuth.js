@@ -1,11 +1,5 @@
 import { authService } from "@/services/public/auth.service";
-import {
-  useQuery,
-  useMutation,
-  useQueryClient,
-} from "@tanstack/react-query";
-
-
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 export function useVerifyEmail() {
   return useMutation({
@@ -13,13 +7,11 @@ export function useVerifyEmail() {
   });
 }
 
-
 export function useToggleUserStatus() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (userId) =>
-      authService.toggleStatus(userId),
+    mutationFn: (userId) => authService.toggleStatus(userId),
 
     onSuccess: () => {
       queryClient.invalidateQueries(["tutors"]);
@@ -28,34 +20,26 @@ export function useToggleUserStatus() {
   });
 }
 
-
 export function useForgotPassword() {
   return useMutation({
-    mutationFn: (email) =>
-      authService.forgotPassword(email),
+    mutationFn: (data) => authService.forgotPassword(data),
   });
 }
-
 
 export function useResetPassword() {
   return useMutation({
-    mutationFn: ({ token, data }) =>
-      authService.resetPassword(token, data),
+    mutationFn: ({ token, data }) => authService.resetPassword(token, data),
   });
 }
-
 
 export function useChangePassword() {
   return useMutation({
-    mutationFn: (data) =>
-      authService.changePassword(data),
+    mutationFn: (data) => authService.changePassword(data),
   });
 }
 
-
 export function useUpdateAdminProfile() {
   return useMutation({
-    mutationFn: ({ userId, data }) =>
-      authService.update(userId, data),
+    mutationFn: ({ userId, data }) => authService.update(userId, data),
   });
 }

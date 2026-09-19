@@ -12,12 +12,12 @@ export const useAuthStore = create((set) => ({
   user: undefined,
   token: null,
 
-  login: async (email, password, rememberMe = false) => {
+  login: async (email, password, rememberMe = false, turnstileToken) => {
     const response = await fetch(`/api/v1${API.AUTH_SIGNIN}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
-      body: JSON.stringify({ email, password, rememberMe }),
+      body: JSON.stringify({ email, password, rememberMe, turnstileToken }),
     });
     const payload = await response.json();
 
