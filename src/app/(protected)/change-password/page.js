@@ -3,8 +3,12 @@ import { useChangePassword } from "@/hooks/public/useAuth";
 import { Lock, Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { useAuthStore } from "@/store/auth";
+import { useRouter } from "next/navigation";
 
 export default function ChangePassword() {
+    const router = useRouter();
+    const logout = useAuthStore((state) => state.logout);
     const [form, setForm] = useState({
         currentPassword: "",
         newPassword: "",
@@ -54,14 +58,10 @@ export default function ChangePassword() {
                 newPassword: form.newPassword,
             },
             {
-                onSuccess: () => {
-                    toast.success("Password updated successfully ✅");
-
-                    setForm({
-                        currentPassword: "",
-                        newPassword: "",
-                        confirmPassword: "",
-                    });
+                onSuccess: async () => {
+                    toast.success("Password updated. Please sign in again.");
+                    await logout();
+                    router.replace("/signin");
                 },
                 onError: (err) => {
                     toast.error(

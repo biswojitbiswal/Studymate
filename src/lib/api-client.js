@@ -1,8 +1,6 @@
-// src/lib/api-client.js
 import axios from "axios";
-import { useAuthStore } from "@/store/auth";
 import qs from "qs";
-
+import { useAuthStore } from "@/store/auth";
 
 const api = axios.create({
   baseURL: "/api/v1",
@@ -14,143 +12,51 @@ const api = axios.create({
     }),
 });
 
-/* =========================
-   Request Interceptor
-========================= */
 api.interceptors.request.use((config) => {
   const token = useAuthStore.getState().token;
-
   if (token) {
     config.headers = config.headers ?? {};
     config.headers.Authorization = `Bearer ${token}`;
   }
-
   return config;
 });
 
+let redirectingToSignin = false;
 
-
-let isRefreshing = false;
-let failedQueue = [];
-
-const processQueue = (error, token = null) => {
-  failedQueue.forEach((prom) => {
-    if (error) prom.reject(error);
-    else prom.resolve(token);
-  });
-  failedQueue = [];
-};
-
-// api.interceptors.response.use(
-//   (response) => response,
-//   async (error) => {
-//     const originalRequest = error.config;
-
-//     // only attempt refresh for 401 responses and if we haven't already tried refreshing this request
-//     if (error.response && error.response.status === 401 && !originalRequest._retry) {
-//       // mark that this request will be retried to avoid loops
-//       originalRequest._retry = true;
-
-//       if (isRefreshing) {
-//         // queue request until refresh finishes
-//         return new Promise(function (resolve, reject) {
-//           failedQueue.push({ resolve, reject });
-//         })
-//           .then((token) => {
-//             // after refresh success, attach new token and retry original request
-//             if (token) {
-//               originalRequest.headers.Authorization = `Bearer ${token}`;
-//             }
-//             return api(originalRequest);
-//           })
-//           .catch((err) => {
-//             return Promise.reject(err);
-//           });
-//       }
-
-//       isRefreshing = true;
-
-//       try {
-//         // call refresh endpoint (no body; cookie contains refresh token)
-//         const refreshRes = await axios.post(
-//           `/api/v1/auth/refresh`,
-//           {},
-//           { withCredentials: true, headers: { "Content-Type": "application/json" } }
-//         );
-
-//         const { accessToken } = refreshRes.data;
-//         if (!accessToken) throw new Error("No accessToken in refresh response");
-
-//         // update token in store so subsequent requests include it
-//         setAuthToken(accessToken);
-
-//         // process queued requests (resolve with token)
-//         processQueue(null, accessToken);
-
-//         // attach new token to original request and retry
-//         originalRequest.headers.Authorization = `Bearer ${accessToken}`;
-//         return api(originalRequest);
-//       } catch (refreshError) {
-//         // refresh failed -> logout everywhere
-//         processQueue(refreshError, null);
-//         try {
-//           storeLogout();
-//         } catch (e) { }
-//         return Promise.reject(refreshError);
-//       } finally {
-//         isRefreshing = false;
-//       }
-//     }
-
-//     // other errors or already retried
-//     return Promise.reject(error);
-//   }
-// );
-
-/* =========================
-   Response Interceptor (Refresh)
-========================= */
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error?.config;
 
     if (
-      error.response?.status === 401 &&
-      originalRequest &&
-      !originalRequest._retry
+      error.response?.status !== 401 ||
+      !originalRequest ||
+      originalRequest._retry
     ) {
-      originalRequest._retry = true;
+      return Promise.reject(error);
+    }
 
-      try {
-        const res = await fetch("/api/v1/auth/refresh", {
-          method: "POST",
-          credentials: "include",
-        });
+    originalRequest._retry = true;
+    const auth = await useAuthStore.getState().tryRefresh();
 
-        if (!res.ok) throw new Error("Refresh failed");
+    if (auth?.token) {
+      originalRequest.headers = originalRequest.headers ?? {};
+      originalRequest.headers.Authorization = `Bearer ${auth.token}`;
+      return api(originalRequest);
+    }
 
-        const data = await res.json();
-        const token = data?.accessToken;
-
-        if (!token) throw new Error("No access token");
-
-        useAuthStore.setState({ token });
-
-        originalRequest.headers.Authorization = `Bearer ${token}`;
-        return api(originalRequest);
-      } catch (e) {
-        useAuthStore.getState().logout?.();
-        return Promise.reject(e);
-      }
+    useAuthStore.getState().clearAuth();
+    if (
+      typeof window !== "undefined" &&
+      window.location.pathname !== "/signin" &&
+      !redirectingToSignin
+    ) {
+      redirectingToSignin = true;
+      window.location.replace("/signin");
     }
 
     return Promise.reject(error);
-  }
+  },
 );
 
-
-
-
 export default api;
-

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Lock, Eye, EyeOff } from "lucide-react";
 import { useResetPassword } from "@/hooks/public/useAuth";
 import { toast } from "sonner";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import Link from "next/link";
 
 export default function ResetPassword() {
@@ -17,8 +17,6 @@ export default function ResetPassword() {
 
     // ✅ Get token from URL
     const {token} = useParams();
-    console.log(token);
-    
 
     const handleSubmit = (e) => {
         e.preventDefault();

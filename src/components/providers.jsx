@@ -4,7 +4,6 @@ import { useEffect } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useAuthStore } from "@/store/auth";
 import BookLoader from "./common/AnimatedLoader";
-import LoadingScreen from "./common/LoadingScreen";
 
 const queryClient = new QueryClient();
 
@@ -13,9 +12,8 @@ export default function Providers({ children }) {
   const user = useAuthStore((s) => s.user);
 
   useEffect(() => {
-    console.log("🔥 Providers mounted, calling tryRefresh");
     tryRefresh();
-  }, []);
+  }, [tryRefresh]);
 
   if (user === undefined) {
     return (
