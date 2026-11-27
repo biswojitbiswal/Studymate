@@ -35,7 +35,7 @@ export default function WishlistPage() {
     const classes = data?.items?.data || [];
 
     return (
-        <div className="max-w-3xl mx-auto px-4 py-6">
+        <div className="max-w-3xl mx-auto h-screen px-4 py-6">
             {/* Header */}
             <h1 className="text-xl sm:text-2xl font-bold text-gray-900 mb-6">
                 My Wishlist ❤️

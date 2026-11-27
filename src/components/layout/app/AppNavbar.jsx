@@ -44,7 +44,7 @@ export default function AppNavbar() {
 function NavLinks({ pathname, onClick }) {
   return (
     <>
-      {["Classes", "Groups", "Tutors", "Resources", "About", "Contact"].map(
+      {["Classes", "Tutors", "About", "Contact"].map(
         (item) => {
           const href = `/${item.toLowerCase()}`;
           const isActive = pathname === href;
