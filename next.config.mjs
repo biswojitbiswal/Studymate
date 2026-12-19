@@ -3,6 +3,7 @@ const BACKEND = process.env.NEXT_PUBLIC_BACKEND_URL;
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  distDir: process.env.STUDYNEST_NEXT_DIST_DIR || ".next",
 
   images: {
     domains: ["res.cloudinary.com"],

@@ -41,6 +41,11 @@ export const API = {
     MARK_CONVERSATION_READ: `/chat/conversations`,
   },
 
+  STUDY_ASSISTANT: {
+    CONVERSATIONS: '/study-assistant/conversations',
+    USAGE: '/ai-usage/me',
+  },
+
 
 
 

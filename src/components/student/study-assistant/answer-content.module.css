@@ -1,0 +1,118 @@
+.answer {
+  color: #334155;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+  font-size: 0.9375rem;
+}
+.answer > :first-child {
+  margin-top: 0;
+}
+.answer > :last-child {
+  margin-bottom: 0;
+}
+.answer p {
+  margin: 0.75rem 0;
+  white-space: pre-line;
+}
+.answer h1,
+.answer h2,
+.answer h3,
+.answer h4 {
+  color: #0f172a;
+  font-weight: 650;
+  line-height: 1.4;
+  margin: 1.2rem 0 0.5rem;
+}
+.answer h1 {
+  font-size: 1.35rem;
+}
+.answer h2 {
+  font-size: 1.2rem;
+}
+.answer h3,
+.answer h4 {
+  font-size: 1.05rem;
+}
+.answer ul,
+.answer ol {
+  padding-left: 1.5rem;
+  margin: 0.75rem 0;
+}
+.answer ul {
+  list-style: disc;
+}
+.answer ol {
+  list-style: decimal;
+}
+.answer li {
+  margin: 0.35rem 0;
+}
+.answer li > p {
+  margin: 0.3rem 0;
+}
+.answer a {
+  color: #2563eb;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.answer pre {
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 1rem;
+  margin: 1rem 0;
+  border-radius: 0.75rem;
+  background: #0f172a;
+  color: #e2e8f0;
+  line-height: 1.65;
+}
+.answer code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85em;
+}
+.answer :not(pre) > code {
+  padding: 0.15rem 0.35rem;
+  border-radius: 0.3rem;
+  background: #eef2ff;
+  color: #3730a3;
+}
+.answer pre code {
+  white-space: pre;
+  overflow-wrap: normal;
+}
+.answer blockquote {
+  margin: 1rem 0;
+  padding: 0.2rem 1rem;
+  border-left: 3px solid #93c5fd;
+  color: #475569;
+  background: #f8fafc;
+}
+.answer table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 1rem 0;
+}
+.answer th,
+.answer td {
+  border: 1px solid #e2e8f0;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+.answer th {
+  background: #f8fafc;
+  color: #0f172a;
+}
+.answer hr {
+  border-color: #e2e8f0;
+  margin: 1.25rem 0;
+}
+.answer :global(.katex-display) {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.3rem 0;
+  max-width: 100%;
+}
+.answer :global(.katex) {
+  font-size: 1.12em;
+}

@@ -16,6 +16,7 @@ import {
   Wallet,
   Ticket,
   Star,
+  Sparkles,
 } from "lucide-react";
 import { FaBookOpen, FaChalkboardTeacher } from "react-icons/fa";
 import { FaChartBar } from "react-icons/fa6";
@@ -122,5 +123,11 @@ export const adminNavItems = [
     href: "/dashboard/admin/payouts",
     icon: Wallet,
     key: 'payouts'
-  }
+  },
+  {
+    label: "AI Usage",
+    href: "/dashboard/admin/ai-usage",
+    icon: Sparkles,
+    key: "ai-usage",
+  },
 ];

@@ -29,6 +29,7 @@ export default function Sidebar() {
               <TooltipTrigger asChild>
                 <Link
                   href={item.href}
+                  aria-label={item.label}
                   className={`w-10 h-10 mx-auto flex items-center justify-center rounded-lg transition
                     ${active
                       ? "bg-white text-blue-600 shadow"

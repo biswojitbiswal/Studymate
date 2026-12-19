@@ -13,7 +13,7 @@ import {
   Wallet,
   Send,
   Settings,
-  Compass
+  Compass,
 } from "lucide-react";
 
 export const navItems = [

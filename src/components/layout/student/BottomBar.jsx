@@ -22,6 +22,7 @@ export default function BottomNav() {
           <Link
             key={item.href}
             href={item.href}
+            aria-label={item.label}
             className={`relative flex flex-col items-center justify-center transition
               ${active ? "text-blue-600" : "text-slate-600"}`}
           >
