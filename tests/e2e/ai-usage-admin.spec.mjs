@@ -29,6 +29,7 @@ test("admin creates, edits, disables and enables a role policy", async ({
     });
   });
   await page.goto("/dashboard/admin/ai-usage");
+  await page.getByRole("tab", { name: "Policies", exact: true }).click();
   const student = page.getByRole("region", { name: "STUDENT policy" });
   await expect(student.getByText("Not configured")).toBeVisible();
   await student.getByRole("button", { name: "Configure STUDENT" }).click();

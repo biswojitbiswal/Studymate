@@ -3,6 +3,7 @@
 import { Info, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { allowanceError } from "@/lib/study-assistant.mjs";
+import Link from "next/link";
 
 const number = (value) => Number(value ?? 0).toLocaleString("en-US");
 
@@ -36,6 +37,12 @@ export default function QuotaIndicator({ query }) {
           </Button>
         </div>
         <p className="mt-2 leading-relaxed">{allowanceError(query.error)}</p>
+        <Link
+          href="/dashboard/student/ai-usage"
+          className="mt-3 inline-block font-medium text-blue-600 hover:underline"
+        >
+          View usage & activity →
+        </Link>
       </div>
     );
   const percent =
@@ -79,9 +86,15 @@ export default function QuotaIndicator({ query }) {
         {usage.reserved > 0
           ? ` · ${number(usage.reserved)} reserved for requests being checked`
           : ""}
-        <br />
-        Resets daily at 00:00 UTC
+        {/* <br />
+        Resets daily at 00:00 UTC */}
       </p>
+      <Link
+        href="/dashboard/student/ai-usage"
+        className="mt-3 inline-block text-xs font-medium text-blue-600 hover:underline"
+      >
+        View usage & activity →
+      </Link>
     </div>
   );
 }

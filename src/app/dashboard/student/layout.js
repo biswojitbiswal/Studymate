@@ -28,7 +28,7 @@ export default function StudentLayout({ children }) {
               className={
                 isAssistant
                   ? "min-w-0 flex-1 overflow-hidden pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0"
-                  : "flex-1 overflow-y-auto p-4 md:p-6 pb-24"
+                  : "min-w-0 flex-1 overflow-y-auto p-4 md:p-6 pb-24"
               }
             >
               {children}

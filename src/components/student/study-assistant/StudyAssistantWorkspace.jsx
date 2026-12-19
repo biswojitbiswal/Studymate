@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   ArrowDown,
   ArrowUp,
@@ -167,6 +168,12 @@ export default function StudyAssistantWorkspace({ conversationId = null }) {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-1 sm:gap-3">
+            <Link
+              href="/dashboard/student/ai-usage"
+              className="rounded-lg px-2 py-2 text-xs font-medium text-blue-600 hover:bg-blue-50"
+            >
+              My activity
+            </Link>
             {model.usage.data && (
               <span className="hidden rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-xs text-blue-700 sm:block">
                 {Number(model.usage.data.remaining).toLocaleString("en-US")}{" "}

@@ -43,4 +43,6 @@ export const studyAssistantService = {
       .then(read),
   getUsage: (signal) =>
     api.get(API.STUDY_ASSISTANT.USAGE, { signal }).then(read),
+  getActivity: (signal) =>
+    api.get(`${API.STUDY_ASSISTANT.USAGE}/activity`, { signal }).then(read),
 };

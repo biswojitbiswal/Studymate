@@ -28,6 +28,12 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Admin pages scroll inside the content pane, keeping the app shell fixed. */
+html:has([data-admin-shell]),
+body:has([data-admin-shell]) {
+  overflow: hidden;
+}
+
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
