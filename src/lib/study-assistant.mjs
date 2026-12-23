@@ -106,7 +106,14 @@ export function mergeConversation(old, conversation) {
 
 export function withOutbox(messages, entry) {
   if (!entry) return messages;
-  const result = [...messages];
+  const result = messages.map((message) =>
+    message.role === "ASSISTANT" &&
+    message.requestId === entry.requestId &&
+    !["COMPLETED", "FAILED"].includes(message.status) &&
+    entry.partialText
+      ? { ...message, content: entry.partialText, partial: true }
+      : message,
+  );
   const common = {
     requestId: entry.requestId,
     conversationId: entry.conversationId,
@@ -142,7 +149,8 @@ export function withOutbox(messages, entry) {
       ...common,
       id: `local-answer-${entry.requestId}`,
       role: "ASSISTANT",
-      content: "",
+      content: entry.partialText ?? "",
+      partial: !!entry.partialText,
       sequence: lastSequence + 2,
     });
   }

@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import {
   useInfiniteQuery,
   useMutation,
+  useMutationState,
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
@@ -38,6 +39,13 @@ export function useStudyAssistant(conversationId) {
   const ready = !!userId && user?.role === "STUDENT";
   const validId = isConversationId(conversationId);
   const queryClient = useQueryClient();
+  const pendingSends = useMutationState({
+    filters: {
+      mutationKey: ["study-assistant", userId, "send"],
+      status: "pending",
+    },
+    select: (mutation) => mutation.state.variables,
+  });
   const entry = useAssistantOutbox(
     (state) => state.entries[outboxKey(userId, conversationId)],
   );
@@ -148,14 +156,25 @@ export function useStudyAssistant(conversationId) {
     },
   });
   const send = useMutation({
-    mutationFn: ({ conversationId: id, message, requestId }) =>
-      service.sendMessage(id, message, requestId),
+    mutationKey: ["study-assistant", userId, "send"],
+    mutationFn: ({ conversationId: id, message, requestId, userId: owner }) =>
+      service.sendMessage(id, message, requestId, {
+        userId: owner,
+        onDelta: (partialText) =>
+          outbox().patch(owner, id, { partialText }, requestId),
+      }),
     retry: false,
     onMutate: (variables) => {
+      const previous =
+        outbox().entries[outboxKey(variables.userId, variables.conversationId)];
       outbox().put({
         ...variables,
         status: "sending",
         error: null,
+        partialText:
+          previous?.requestId === variables.requestId
+            ? previous.partialText
+            : undefined,
         createdAt:
           outbox().entries[
             outboxKey(variables.userId, variables.conversationId)
@@ -184,7 +203,13 @@ export function useStudyAssistant(conversationId) {
       outbox().patch(
         variables.userId,
         variables.conversationId,
-        { status: failureState(error), error: errorMessage(error) },
+        {
+          status: failureState(error),
+          error: errorMessage(error),
+          ...([400, 403, 422, 429].includes(error?.response?.status)
+            ? { partialText: "" }
+            : {}),
+        },
         variables.requestId,
       );
       queryClient.invalidateQueries({
@@ -232,10 +257,16 @@ export function useStudyAssistant(conversationId) {
   }, [entry, messages.data, userId, conversationId, queryClient]);
 
   const startSend = (variables) => {
+    const previous =
+      outbox().entries[outboxKey(variables.userId, variables.conversationId)];
     outbox().put({
       ...variables,
       status: "sending",
       error: null,
+      partialText:
+        previous?.requestId === variables.requestId
+          ? previous.partialText
+          : undefined,
       createdAt:
         outbox().entries[outboxKey(variables.userId, variables.conversationId)]
           ?.createdAt ?? new Date().toISOString(),
@@ -255,6 +286,9 @@ export function useStudyAssistant(conversationId) {
     rename,
     remove,
     send,
+    isSending: pendingSends.some(
+      (variables) => variables?.conversationId === conversationId,
+    ),
     startSend,
   };
 }

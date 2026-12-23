@@ -313,9 +313,7 @@ function ConversationPane({ model, conversationId, onSend, onRetry }) {
     sortedMessages(model.messages.data?.pages),
     model.entry,
   );
-  const sending =
-    model.send.isPending &&
-    model.send.variables?.conversationId === conversationId;
+  const sending = model.isSending;
   const busy =
     model.create.isPending ||
     sending ||

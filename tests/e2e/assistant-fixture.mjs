@@ -114,7 +114,7 @@ export async function assistantFixture(page, options = {}) {
       });
     }
     const match = path.match(
-      /^\/study-assistant\/conversations\/([^/]+)(\/messages)?$/,
+      /^\/study-assistant\/conversations\/([^/]+)(\/messages(?:\/stream)?)?$/,
     );
     if (match) {
       const conversation = state.conversations.find(
@@ -181,6 +181,17 @@ export async function assistantFixture(page, options = {}) {
         const reply = complete(body.requestId);
         state.usage.remaining -= existing ? 0 : 150;
         state.usage.consumed += existing ? 0 : 150;
+        if (match[2]?.endsWith("/stream")) {
+          const identity = {
+            conversationId: conversation.id,
+            requestId: body.requestId,
+          };
+          return route.fulfill({
+            status: 200,
+            contentType: "text/event-stream",
+            body: `event: start\ndata: ${JSON.stringify(identity)}\n\nevent: delta\ndata: ${JSON.stringify({ ...identity, text: reply.assistantMessage.content })}\n\nevent: complete\ndata: ${JSON.stringify(reply)}\n\n`,
+          });
+        }
         return send(reply, 201);
       }
       let rows = state.messages

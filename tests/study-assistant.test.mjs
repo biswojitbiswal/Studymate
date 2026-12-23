@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readAIStream } from "../src/lib/ai-stream.mjs";
 import {
   failureState,
   isConversationId,
@@ -28,6 +29,116 @@ const answer = {
   createdAt: "2026-12-19T10:00:01Z",
 };
 const reply = { userMessage: user, assistantMessage: answer };
+
+const identity = { conversationId: "c1", requestId: "r1" };
+const streamReply = {
+  ...identity,
+  userMessage: { ...user, conversationId: "c1" },
+  assistantMessage: { ...answer, conversationId: "c1" },
+};
+const frame = (event, data) =>
+  `event: ${event}\r\ndata: ${JSON.stringify(data)}\r\n\r\n`;
+const streamed = (text) => {
+  const bytes = new TextEncoder().encode(text);
+  return new Response(
+    new ReadableStream({
+      start(controller) {
+        for (const byte of bytes) controller.enqueue(new Uint8Array([byte]));
+        controller.close();
+      },
+    }),
+    { headers: { "content-type": "text/event-stream" } },
+  );
+};
+
+test("stream decoding survives UTF-8 and CRLF split across network reads", async () => {
+  const previews = [];
+  const result = await readAIStream(
+    streamed(
+      ": heartbeat\r\n\r\n" +
+        frame("delta", { ...identity, text: "Hello " }) +
+        frame("delta", { ...identity, text: "世界" }) +
+        frame("complete", streamReply),
+    ),
+    { ...identity, onDelta: (text) => previews.push(text) },
+  );
+  assert.deepEqual(previews, ["Hello ", "Hello 世界"]);
+  assert.deepEqual(result, streamReply);
+});
+
+test("an interrupted stream never confirms a partial answer", async () => {
+  await assert.rejects(
+    readAIStream(
+      streamed(frame("delta", { ...identity, text: "Partial" })),
+      identity,
+    ),
+    (error) => failureState(error) === "uncertain",
+  );
+});
+
+test("stream errors retain the backend status and quota explanation", async () => {
+  await assert.rejects(
+    readAIStream(
+      streamed(
+        frame("error", {
+          ...identity,
+          status: 429,
+          message: "Insufficient daily quota",
+        }),
+      ),
+      identity,
+    ),
+    (error) =>
+      error.response.status === 429 &&
+      error.message === "Insufficient daily quota",
+  );
+});
+
+test("stream replies cannot attach to a different question or conversation", async () => {
+  await assert.rejects(
+    readAIStream(
+      streamed(
+        frame("delta", { ...identity, requestId: "other", text: "Wrong" }),
+      ),
+      identity,
+    ),
+  );
+  await assert.rejects(
+    readAIStream(
+      streamed(
+        frame("complete", {
+          ...streamReply,
+          assistantMessage: {
+            ...streamReply.assistantMessage,
+            requestId: "other",
+          },
+        }),
+      ),
+      identity,
+    ),
+  );
+});
+
+test("stream previews overlay pending messages and never replace a completed answer", () => {
+  const entry = {
+    ...identity,
+    message: "Question",
+    partialText: "Partial",
+    status: "sending",
+  };
+  const pending = withOutbox(
+    [{ ...answer, status: "PENDING", content: "" }],
+    entry,
+  );
+  assert.equal(
+    pending.find((row) => row.role === "ASSISTANT").content,
+    "Partial",
+  );
+  assert.equal(
+    withOutbox([answer], entry).find((row) => row.role === "ASSISTANT").content,
+    "Answer",
+  );
+});
 
 test("network, timeout, conflict and server failures preserve an uncertain submission", () => {
   for (const status of [undefined, 408, 409, 500, 502, 503])

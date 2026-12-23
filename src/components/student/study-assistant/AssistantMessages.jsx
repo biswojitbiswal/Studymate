@@ -52,7 +52,24 @@ export default function AssistantMessages({
                   <p className="mb-2 text-xs font-semibold text-slate-800">
                     StudyNest assistant
                   </p>
-                  {message.status === "COMPLETED" && message.content ? (
+                  {message.partial && message.content ? (
+                    <div>
+                      <AnswerContent content={message.content} />
+                      <p
+                        className="mt-3 flex items-center gap-2 text-xs text-slate-400"
+                        role="status"
+                      >
+                        {sending ? (
+                          <>
+                            <Loader2 size={13} className="animate-spin" />{" "}
+                            Answering…
+                          </>
+                        ) : (
+                          "Partial answer · waiting for confirmation. Retry safely to check."
+                        )}
+                      </p>
+                    </div>
+                  ) : message.status === "COMPLETED" && message.content ? (
                     <>
                       <AnswerContent content={message.content} />
                       {message.outcome === "truncated" && (
